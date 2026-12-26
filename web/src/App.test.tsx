@@ -97,6 +97,7 @@ const taro = {
 afterEach(() => {
   // navigator.language を差し替えたテストのあとに戻す
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 /** 設定の返事。last_received_at だけ変える。既定は、もうデータが届いている人 */
@@ -117,6 +118,7 @@ function settingsWith(lastReceivedAt: string | null): SettingsOut {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "true");
   vi.mocked(getSettings).mockResolvedValue(
     settingsWith("2026-11-17T09:00:00Z"),
   );
@@ -137,6 +139,107 @@ test("未ログインならログインのボタンが出る", () => {
   expect(
     screen.getByRole("button", { name: "Sign in with Google" }),
   ).toBeInTheDocument();
+});
+
+test("Google でのログインを止めている間は、ボタンを押せず、ゲストでは試せる", () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(null);
+  render(<App />);
+
+  const signIn = screen.getByRole("button", { name: "Sign in with Google" });
+  expect(signIn).toBeDisabled();
+  expect(signIn).toHaveAccessibleDescription(
+    "Google sign-in is paused for now.",
+  );
+  fireEvent.click(signIn);
+  expect(firebaseAuth.signInWithPopup).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Try as a guest" })).toBeEnabled();
+  // ログアウトした人は設定に入れないので、削除の約束に条件を添える
+  expect(
+    screen.getByText(/only people who are already signed in can delete/),
+  ).toBeInTheDocument();
+});
+
+test.each([
+  ["503", new ApiError(503)],
+  ["429", new ApiError(429)],
+  ["通信の失敗", new TypeError("Failed to fetch")],
+])(
+  "Google でのログインを止めている間は、復元で %s になってもログアウトせず、やり直せる",
+  async (_name, error) => {
+    vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+    restoredUser(taro);
+    vi.mocked(login).mockRejectedValueOnce(error).mockResolvedValueOnce({
+      id: 1,
+      email: "taro@example.com",
+      language: "en",
+    });
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't load your account. Please try again.",
+    );
+    expect(firebaseAuth.signOut).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Log out" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(firebaseAuth.signOut).not.toHaveBeenCalled();
+  },
+);
+
+test("ログアウトの通知と同時に再試行を押しても、前の人の画面に戻らない", async () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(taro);
+  vi.mocked(login).mockRejectedValueOnce(new ApiError(503)).mockResolvedValue({
+    id: 1,
+    email: "taro@example.com",
+    language: "en",
+  });
+  render(<App />);
+  const retry = await screen.findByRole("button", { name: "Retry" });
+
+  // 別のタブでログアウトした通知が来て、ボタンが画面から消える前に押す
+  await act(async () => {
+    notify(null);
+    fireEvent.click(retry);
+  });
+
+  expect(
+    screen.getByRole("button", { name: "Sign in with Google" }),
+  ).toBeInTheDocument();
+  expect(login).toHaveBeenCalledTimes(1);
+});
+
+test("Google でのログインを止めている間も、api が 401 ならログアウトする", async () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(taro);
+  vi.mocked(login).mockRejectedValue(new ApiError(401));
+  render(<App />);
+
+  expect(
+    await screen.findByRole("button", { name: "Sign in with Google" }),
+  ).toBeDisabled();
+  expect(firebaseAuth.signOut).toHaveBeenCalledTimes(1);
+});
+
+test("Google でのログインを止めている間も、ログイン済みの人はそのまま使える", async () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(taro);
+  vi.mocked(login).mockResolvedValue({
+    id: 1,
+    email: "taro@example.com",
+    language: "en",
+  });
+  render(<App />);
+
+  expect(
+    await screen.findByRole("button", { name: "Log out" }),
+  ).toBeInTheDocument();
+  expect(firebaseAuth.signOut).not.toHaveBeenCalled();
 });
 
 test("復元した利用者を api に登録してから、ログイン後のヘッダーが出る", async () => {

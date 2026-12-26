@@ -17,6 +17,7 @@ import {
 import { ApiError, getSettings, login } from "./lib/api";
 import { resetLanguageSave } from "./lib/languageSave";
 import { auth, googleProvider } from "./lib/firebase";
+import { googleSignInEnabled } from "./lib/googleSignIn";
 import Landing from "./components/Landing";
 import DashboardPage from "./pages/DashboardPage";
 import OnboardingPage from "./pages/OnboardingPage";
@@ -35,6 +36,15 @@ function loginErrorMessage(e: unknown, guest: boolean, m: Messages): string {
     return m.app.guestUnavailable;
   }
   return errorMessage(e, m);
+}
+
+/**
+ * api で失敗しても、ログイン状態を残すか。Google でのログインを止めている間にログアウトすると、
+ * 入り直せない。api が本人と認めなかった（401）ときのほかは残して、やり直せるようにする
+ */
+function keepsSession(e: unknown, guest: boolean): boolean {
+  const rejected = e instanceof ApiError && e.status === 401;
+  return !guest && !googleSignInEnabled() && !rejected;
 }
 
 // ログイン済みの画面。ルーティングのライブラリは入れず、state で切り替える
@@ -70,16 +80,19 @@ function App() {
   const [signingOut, setSigningOut] = useState<"pending" | "failed" | null>(
     null,
   );
+  // ログイン状態を残したまま api で失敗したときの、やり直し。なければ null
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   // Firebase の通知の連番。api の応答を待つ間に次の通知が来たら、古い処理は状態を触らない
   const latest = useRef(0);
 
   useEffect(() => {
     // Firebase がログイン状態を通知するたびに呼ばれる。初回ログインも再読み込みの復元も同じ経路
-    const unsubscribe = onAuthStateChanged(auth, async (next) => {
+    const enter = async (next: User | null) => {
       const seq = ++latest.current;
       const isLatest = () => seq === latest.current;
       // 前のログインで送った言語の保存の返事を、この先の画面に反映しない
       resetLanguageSave();
+      setRetry(null);
 
       if (next === null) {
         setUser(null);
@@ -103,7 +116,16 @@ function App() {
           setUser(next);
         }
       } catch (e) {
-        if (isLatest()) {
+        if (isLatest() && keepsSession(e, next.isAnonymous)) {
+          setRetry(() => () => {
+            // 押す前に次の通知（別のタブでのログアウトなど）が来ていたら、前の人では入らない
+            if (!isLatest()) {
+              return;
+            }
+            setLoading(true);
+            void enter(next);
+          });
+        } else if (isLatest()) {
           setError(
             loginErrorMessage(
               e,
@@ -118,7 +140,8 @@ function App() {
           setLoading(false);
         }
       }
-    });
+    };
+    const unsubscribe = onAuthStateChanged(auth, enter);
     return () => {
       latest.current += 1;
       unsubscribe();
@@ -184,6 +207,20 @@ function App() {
             </button>
           </>
         )}
+      </main>
+    );
+  }
+
+  if (retry) {
+    return (
+      <main className="app-main">
+        <h1 className="logo">
+          load<span>line</span>
+        </h1>
+        <p role="alert">{m.app.restoreFailed}</p>
+        <button type="button" onClick={retry}>
+          {m.common.retry}
+        </button>
       </main>
     );
   }

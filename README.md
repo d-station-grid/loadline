@@ -14,6 +14,8 @@
 
 **サービス URL**: https://api-qbvpsx77dq-an.a.run.app
 
+**公開の範囲**: 現在、本番では Google でのログインを停止しています。ゲストとして、デモデータの画面を見られます。
+
 **設計と実装の解説**: [FastAPI で作った LLM アプリの設計](https://zenn.dev/satoshi_tech/books/loadline-design)（Zenn の本）
 
 ログイン画面の「Try as a guest」（日本語の画面では「ゲストで試す」）を押すと、登録なしで試せます。デモデータのダッシュボードと、アバターが話す週次レビューを見られます。ゲストは見るだけで、書き込みはできません。ゲストの画面の言語は、ブラウザが日本語なら日本語、それ以外は英語です。Google アカウントでログインしたあとは、保存した言語で表示し、設定の画面から変えられます。
@@ -240,7 +242,7 @@ MVP では、このサービスの核となる体験だけを作ります。週�
 
 **トップ**
 
-何ができるかを説明し、Google でログインするか、ゲストで試すかを選びます。
+何ができるかを説明し、Google でログインするか、ゲストで試すかを選びます。現在、本番では Google でのログインのボタンを押せません。この画像だけは、本番と同じ設定にした手元の画面で撮っています。
 
 ![トップ](docs/images/01-top.png)
 
@@ -413,7 +415,7 @@ clone したあとに実行します。
 - ルートで `docker compose up -d`（Postgres を起動する）
 - `api/` で `uv run alembic upgrade head`（表を作る）
 - ルートで `make dev`（api が 8000、web が 5173 で起動する）
-- `http://localhost:5173` を開いて、Google でログインする
+- `http://localhost:5173` を開いて、Google でログインする。ボタンを押せるのは、`web/.env.local` の `VITE_GOOGLE_SIGN_IN_ENABLED` が `true` のときだけ
 
 ### データを入れる
 

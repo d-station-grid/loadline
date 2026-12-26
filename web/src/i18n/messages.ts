@@ -16,6 +16,7 @@ export const en = {
   },
   app: {
     signInFailed: "Sign-in failed",
+    restoreFailed: "Couldn't load your account. Please try again.",
     guestUnavailable: "Guest mode isn't available right now.",
     loggingOut: "Logging out…",
     logoutFailed: "Couldn't log out. Please try again.",
@@ -26,6 +27,7 @@ export const en = {
   },
   landing: {
     signIn: "Sign in with Google",
+    signInPaused: "Google sign-in is paused for now.",
     tryAsGuest: "Try as a guest",
     eyebrow: "For riders and runners with an Apple Watch",
     heading: "Your training, talked through once a week.",
@@ -65,6 +67,8 @@ export const en = {
     ],
     dataHeading: "Your data stays yours",
     dataLead: "Workouts and notes are health data. Here is what we promise.",
+    deletePaused:
+      "While Google sign-in is paused, only people who are already signed in can delete their data.",
     promises: [
       {
         title: "Delete everything, any time",
@@ -369,8 +373,7 @@ export const en = {
       `Week reviewed: ${from} – ${to}`,
     readMore: "Read more",
     question: "How will you spend the week ahead?",
-    guestCannotChoose:
-      "Guests can't choose an option. Sign in to plan your week.",
+    guestCannotChoose: "Guests can't choose an option.",
     pastWeek: "This review is from a past week.",
     loadThisWeek: "Load this week's review",
     hideText: "💬 Hide text",
@@ -390,6 +393,7 @@ export const ja: Messages = {
   },
   app: {
     signInFailed: "ログインできませんでした",
+    restoreFailed: "アカウントを読み込めませんでした。もう一度お試しください。",
     guestUnavailable: "今はゲストで使えません。",
     loggingOut: "ログアウトしています…",
     logoutFailed: "ログアウトできませんでした。もう一度お試しください。",
@@ -404,6 +408,7 @@ export const ja: Messages = {
   },
   landing: {
     signIn: "Google でログイン",
+    signInPaused: "現在、Google でのログインを停止しています。",
     tryAsGuest: "ゲストで試す",
     eyebrow: "Apple Watch で走る・漕ぐ人のために",
     heading: "週に 1 回、トレーニングを振り返って話します。",
@@ -444,6 +449,8 @@ export const ja: Messages = {
     ],
     dataHeading: "データはあなたのもの",
     dataLead: "ワークアウトとメモは健康のデータです。次のことを約束します。",
+    deletePaused:
+      "Google でのログインを停止している間は、ログイン済みの人だけがデータを削除できます。",
     promises: [
       {
         title: "いつでもすべて削除できる",
@@ -739,8 +746,7 @@ export const ja: Messages = {
     weekReviewed: (from, to) => `対象の週: ${from}〜${to}`,
     readMore: "詳しく読む",
     question: "次の 1 週間を、どう過ごしますか？",
-    guestCannotChoose:
-      "ゲストは選択肢を選べません。ログインすると、1 週間の過ごし方を選べます。",
+    guestCannotChoose: "ゲストは選択肢を選べません。",
     pastWeek: "これは過ぎた週の週次レビューです。",
     loadThisWeek: "今週の週次レビューを読み込む",
     hideText: "💬 文字を隠す",
