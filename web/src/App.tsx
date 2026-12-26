@@ -118,6 +118,10 @@ function App() {
       } catch (e) {
         if (isLatest() && keepsSession(e, next.isAnonymous)) {
           setRetry(() => () => {
+            // 押す前に次の通知（別のタブでのログアウトなど）が来ていたら、前の人では入らない
+            if (!isLatest()) {
+              return;
+            }
             setLoading(true);
             void enter(next);
           });

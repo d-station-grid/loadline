@@ -191,6 +191,29 @@ test.each([
   },
 );
 
+test("ログアウトの通知と同時に再試行を押しても、前の人の画面に戻らない", async () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(taro);
+  vi.mocked(login).mockRejectedValueOnce(new ApiError(503)).mockResolvedValue({
+    id: 1,
+    email: "taro@example.com",
+    language: "en",
+  });
+  render(<App />);
+  const retry = await screen.findByRole("button", { name: "Retry" });
+
+  // 別のタブでログアウトした通知が来て、ボタンが画面から消える前に押す
+  await act(async () => {
+    notify(null);
+    fireEvent.click(retry);
+  });
+
+  expect(
+    screen.getByRole("button", { name: "Sign in with Google" }),
+  ).toBeInTheDocument();
+  expect(login).toHaveBeenCalledTimes(1);
+});
+
 test("Google でのログインを止めている間も、api が 401 ならログアウトする", async () => {
   vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
   restoredUser(taro);
