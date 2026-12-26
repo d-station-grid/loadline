@@ -10,6 +10,8 @@ ARG VITE_FIREBASE_API_KEY
 ARG VITE_FIREBASE_AUTH_DOMAIN
 ARG VITE_FIREBASE_PROJECT_ID
 ARG VITE_FIREBASE_APP_ID
+# "true" のときだけ、Google でのログインを受け付ける
+ARG VITE_GOOGLE_SIGN_IN_ENABLED
 RUN npm run build
 
 # 2 段目: api。tts と同じ python:3.12-slim と uv

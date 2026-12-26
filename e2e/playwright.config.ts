@@ -44,6 +44,8 @@ export default defineConfig({
         VITE_FIREBASE_PROJECT_ID: PROJECT_ID,
         VITE_FIREBASE_APP_ID: "demo-app-id",
         VITE_FIREBASE_AUTH_EMULATOR_URL: `http://${EMULATOR_HOST}`,
+        // 登録して使う流れも通すので、Google でのログインを受け付ける
+        VITE_GOOGLE_SIGN_IN_ENABLED: "true",
         // 空にすると api と同じオリジンを呼ぶ（本番と同じ）
         VITE_API_URL: "",
         // api。api/.env より環境変数が勝つので、外部サービスの設定はここで空にする。

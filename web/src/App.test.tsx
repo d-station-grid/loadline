@@ -97,6 +97,7 @@ const taro = {
 afterEach(() => {
   // navigator.language を差し替えたテストのあとに戻す
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 /** 設定の返事。last_received_at だけ変える。既定は、もうデータが届いている人 */
@@ -117,6 +118,7 @@ function settingsWith(lastReceivedAt: string | null): SettingsOut {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "true");
   vi.mocked(getSettings).mockResolvedValue(
     settingsWith("2026-11-17T09:00:00Z"),
   );
@@ -137,6 +139,37 @@ test("未ログインならログインのボタンが出る", () => {
   expect(
     screen.getByRole("button", { name: "Sign in with Google" }),
   ).toBeInTheDocument();
+});
+
+test("Google でのログインを止めている間は、ボタンを押せず、ゲストでは試せる", () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(null);
+  render(<App />);
+
+  const signIn = screen.getByRole("button", { name: "Sign in with Google" });
+  expect(signIn).toBeDisabled();
+  expect(signIn).toHaveAccessibleDescription(
+    "Google sign-in is paused for now.",
+  );
+  fireEvent.click(signIn);
+  expect(firebaseAuth.signInWithPopup).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Try as a guest" })).toBeEnabled();
+});
+
+test("Google でのログインを止めている間も、ログイン済みの人はそのまま使える", async () => {
+  vi.stubEnv("VITE_GOOGLE_SIGN_IN_ENABLED", "");
+  restoredUser(taro);
+  vi.mocked(login).mockResolvedValue({
+    id: 1,
+    email: "taro@example.com",
+    language: "en",
+  });
+  render(<App />);
+
+  expect(
+    await screen.findByRole("button", { name: "Log out" }),
+  ).toBeInTheDocument();
+  expect(firebaseAuth.signOut).not.toHaveBeenCalled();
 });
 
 test("復元した利用者を api に登録してから、ログイン後のヘッダーが出る", async () => {

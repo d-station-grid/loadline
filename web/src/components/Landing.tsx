@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n";
+import { googleSignInEnabled } from "../lib/googleSignIn";
 
 type Props = {
   onSignIn: () => void;
@@ -11,12 +12,23 @@ type Props = {
 export default function Landing({ onSignIn, onGuest, error }: Props) {
   const { m } = useI18n();
   const t = m.landing;
+  const canSignIn = googleSignInEnabled();
   const buttons = (
     <>
-      <button type="button" className="primary" onClick={onSignIn}>
+      <button
+        type="button"
+        className={canSignIn ? "primary" : undefined}
+        disabled={!canSignIn}
+        aria-describedby={canSignIn ? undefined : "sign-in-paused"}
+        onClick={onSignIn}
+      >
         {t.signIn}
       </button>
-      <button type="button" onClick={onGuest}>
+      <button
+        type="button"
+        className={canSignIn ? undefined : "primary"}
+        onClick={onGuest}
+      >
         {t.tryAsGuest}
       </button>
     </>
@@ -37,6 +49,11 @@ export default function Landing({ onSignIn, onGuest, error }: Props) {
           <p className="lead">{t.lead}</p>
           <div className="actions">{buttons}</div>
           {error && <p role="alert">{error}</p>}
+          {!canSignIn && (
+            <p id="sign-in-paused" className="muted small">
+              {t.signInPaused}
+            </p>
+          )}
           <p className="muted small">{t.noSignUp}</p>
         </section>
 
