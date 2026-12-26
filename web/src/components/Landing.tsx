@@ -87,6 +87,7 @@ export default function Landing({ onSignIn, onGuest, error }: Props) {
         <section aria-labelledby="data-heading">
           <h2 id="data-heading">{t.dataHeading}</h2>
           <p className="muted">{t.dataLead}</p>
+          {!canSignIn && <p>{t.deletePaused}</p>}
           <ul className="feature-grid promises">
             {t.promises.map((p) => (
               <li key={p.title}>

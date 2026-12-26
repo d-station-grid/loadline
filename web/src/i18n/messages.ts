@@ -16,6 +16,7 @@ export const en = {
   },
   app: {
     signInFailed: "Sign-in failed",
+    restoreFailed: "Couldn't load your account. Please try again.",
     guestUnavailable: "Guest mode isn't available right now.",
     loggingOut: "Logging out…",
     logoutFailed: "Couldn't log out. Please try again.",
@@ -66,6 +67,8 @@ export const en = {
     ],
     dataHeading: "Your data stays yours",
     dataLead: "Workouts and notes are health data. Here is what we promise.",
+    deletePaused:
+      "While Google sign-in is paused, only people who are already signed in can delete their data.",
     promises: [
       {
         title: "Delete everything, any time",
@@ -390,6 +393,7 @@ export const ja: Messages = {
   },
   app: {
     signInFailed: "ログインできませんでした",
+    restoreFailed: "アカウントを読み込めませんでした。もう一度お試しください。",
     guestUnavailable: "今はゲストで使えません。",
     loggingOut: "ログアウトしています…",
     logoutFailed: "ログアウトできませんでした。もう一度お試しください。",
@@ -445,6 +449,8 @@ export const ja: Messages = {
     ],
     dataHeading: "データはあなたのもの",
     dataLead: "ワークアウトとメモは健康のデータです。次のことを約束します。",
+    deletePaused:
+      "Google でのログインを停止している間は、ログイン済みの人だけがデータを削除できます。",
     promises: [
       {
         title: "いつでもすべて削除できる",

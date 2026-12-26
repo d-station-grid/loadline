@@ -32,6 +32,6 @@ test("a guest sees the demo chart, the review and options they can't press", asy
     await expect(button).toBeDisabled();
   }
   await expect(
-    review.getByText("Guests can't choose an option."),
+    review.getByText("Guests can't choose an option.", { exact: true }),
   ).toBeVisible();
 });
